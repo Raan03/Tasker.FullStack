@@ -1,0 +1,21 @@
+﻿@page "/auth"
+
+@using Tasker.FullStack.Client.Helpers
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize]
+@rendermode InteractiveAuto
+
+<PageTitle>Auth</PageTitle>
+
+<h1>You are authenticated</h1>
+
+<AuthorizeView>
+    @{
+        var user = context.GetUserInfo()!;
+    }
+
+    Hello @user.UserId <br />
+    FirstName: @user.FirstName <br />
+    LastName: @user.LastName
+</AuthorizeView>

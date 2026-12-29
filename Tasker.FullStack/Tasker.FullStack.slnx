@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Tasker.FullStack/Tasker.FullStack.Client/Tasker.FullStack.Client.csproj" />
+  <Project Path="Tasker.FullStack/Tasker.FullStack/Tasker.FullStack.csproj" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+</Solution>
