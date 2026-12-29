@@ -75,15 +75,20 @@
 
     private async Task deleteItem(TaskItem item)
     {
-        await Task.Run(() => list.Remove(item));
-        await saveListAsync();
+        try
+        {
+            string route = $"api/TaskerItem/{item.Id}";
 
-    }
+            var response = await http.DeleteAsync(route);
+            response.EnsureSuccessStatusCode();
 
-    private async Task saveListAsync()
-    {
-        string listJson = JsonSerializer.Serialize(list);
-        await JS.InvokeVoidAsync("localStorage.setItem", $"taskList", listJson);
+            await loadListAsync();
+
+        }
+        catch
+        {
+            throw;
+        }
     }
 
     private async Task loadListAsync()

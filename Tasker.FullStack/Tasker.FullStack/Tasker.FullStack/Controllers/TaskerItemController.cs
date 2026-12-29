@@ -37,7 +37,7 @@ namespace Tasker.FullStack.Controllers
             _dbContext.TaskerItems.Add(dti);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return Ok();
+            return CreatedAtAction(nameof(GetTask), new { id = dti.Id  }, dti);
         }
 
         [HttpGet]
@@ -46,8 +46,23 @@ namespace Tasker.FullStack.Controllers
         {
             return await _dbContext.TaskerItems
                 .Where(d => d.UserId == _userManager.GetUserId(User))
-                .Select(d => new TaskItem { Id = d.Id, IsCompleted = d.IsCompleted, Title = d.Title })
                 .ToListAsync(cancellationToken);
+        }
+
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType<TaskItem>(StatusCodes.Status200OK, Description = "The TaskItem by Id.")]
+        [ProducesResponseType(StatusCodes.Status404NotFound, Description = "Taskitem was not found or does not belong to the user.")]
+        public async Task<ActionResult<IEnumerable<TaskItem>>> GetTask([FromRoute]Guid id, CancellationToken cancellationToken = default)
+        {
+            var result = await _dbContext.TaskerItems
+                .SingleOrDefaultAsync(d => d.Id == id && d.UserId == _userManager.GetUserId(User), cancellationToken: cancellationToken);
+
+            if (result is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(result);
         }
 
         [HttpPut("{id:guid}")]
@@ -76,8 +91,25 @@ namespace Tasker.FullStack.Controllers
             _dbContext.TaskerItems.Update(dbItem);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return NoContent();
+            return NoContent();   
+        }
 
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status200OK, Description = "Deleting TaskItem was succesful.")]
+        [ProducesResponseType(StatusCodes.Status404NotFound, Description = "Supplied Id was not found in database or did not belong to the user.")]
+        public async Task<IActionResult> DeleteTask([FromRoute]Guid id, CancellationToken cancellationToken = default)
+        {
+            var item = await _dbContext.TaskerItems.FirstOrDefaultAsync(d => d.Id == id && d.UserId == _userManager.GetUserId(User));
+
+            if (item is null)
+            {
+                return NotFound();
+            }
+
+            _dbContext.TaskerItems.Remove(item);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
         }
     }
 }
