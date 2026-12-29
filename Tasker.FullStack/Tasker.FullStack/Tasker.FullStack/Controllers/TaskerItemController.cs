@@ -35,7 +35,7 @@ namespace Tasker.FullStack.Controllers
             };
 
             _dbContext.TaskerItems.Add(dti);
-            await _dbContext.SaveChangesAsync();
+            await _dbContext.SaveChangesAsync(cancellationToken);
 
             return Ok();
         }
@@ -50,10 +50,34 @@ namespace Tasker.FullStack.Controllers
                 .ToListAsync(cancellationToken);
         }
 
-        //[HttpPut]
-        //public async Task<IActionResult> UpdateTask(TaskItem ti, CancellationToken cancellationToken)
-        //{
+        [HttpPut("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status200OK, Description = "Updating TaskItem was succesful.")]
+        [ProducesResponseType(StatusCodes.Status400BadRequest, Description = "Supplied Id was not equal to supplemented TaskItem id")]
+        [ProducesResponseType(StatusCodes.Status404NotFound, Description = "Supplied Id was not found in database or did not belong to the user.")]
 
-        //}
+        public async Task<IActionResult> UpdateTask([FromRoute]Guid id, [FromBody]TaskItem ti, CancellationToken cancellationToken = default)
+        {
+            // does id exist?
+            if (ti?.Id != id)
+            {
+                return BadRequest();
+            }
+
+            var dbItem = await _dbContext.TaskerItems.FirstOrDefaultAsync(d => d.Id == id && d.UserId == _userManager.GetUserId(User), cancellationToken: cancellationToken);
+
+            if (dbItem == null) 
+            {
+                return NotFound();
+            }
+
+            dbItem.Title = ti.Title;
+            dbItem.IsCompleted = ti.IsCompleted;
+
+            _dbContext.TaskerItems.Update(dbItem);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
+
+        }
     }
 }

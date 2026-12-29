@@ -105,6 +105,17 @@
 
     private async Task updateTaskItem(TaskItem item)
     {
-        await saveListAsync();
+        try
+        {
+            string route = $"api/TaskerItem/{item.Id}";
+            var response = await http.PutAsJsonAsync(route, item);
+            response.EnsureSuccessStatusCode();
+
+            await loadListAsync();
+        }
+        catch
+        {
+            throw;
+        }
     }
 }
