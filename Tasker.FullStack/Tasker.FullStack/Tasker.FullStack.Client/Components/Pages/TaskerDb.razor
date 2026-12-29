@@ -1,7 +1,10 @@
 ﻿@page "/TaskerDb"
 @using System.Text.Json
+@using Microsoft.AspNetCore.Authorization
 @inject IJSRuntime JS
 @rendermode InteractiveWebAssembly
+
+@attribute [Authorize]
 
 <PageTitle>Tasklist</PageTitle>
 
