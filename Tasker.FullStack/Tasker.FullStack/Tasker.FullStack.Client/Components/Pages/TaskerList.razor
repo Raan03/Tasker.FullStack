@@ -2,6 +2,7 @@
 @page "/Tasker"
 @using System.Text.Json
 @inject IJSRuntime JS
+@rendermode InteractiveWebAssembly
 
 <PageTitle>Tasklist</PageTitle>
 
@@ -40,13 +41,6 @@
     private List<TaskItem> list = new List<TaskItem>();
     private InputText? title { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-        await base.OnInitializedAsync();
-
-        await loadListAsync();
-    }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
@@ -54,6 +48,8 @@
         if (firstRender)
         {
             await title!.Element!.Value.FocusAsync();
+            await loadListAsync();
+            StateHasChanged();
         }
     }
 
