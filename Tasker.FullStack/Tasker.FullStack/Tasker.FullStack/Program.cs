@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Tasker.FullStack.Client.Pages;
 using Tasker.FullStack.Components;
 using Tasker.FullStack.Components.Account;
 using Tasker.FullStack.Data;
