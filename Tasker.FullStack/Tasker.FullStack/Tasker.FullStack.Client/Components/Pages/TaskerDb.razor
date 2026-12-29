@@ -1,7 +1,10 @@
 ﻿@page "/TaskerDb"
 @using System.Text.Json
 @using Microsoft.AspNetCore.Authorization
+
 @inject IJSRuntime JS
+@inject HttpClient http
+
 @rendermode InteractiveWebAssembly
 
 @attribute [Authorize]
@@ -14,7 +17,7 @@
             <img src="/img/task.jpg" width="300" />
         </div>
         <div>
-            <EditForm Model="ti" OnValidSubmit="addItem">
+            <EditForm Model="ti" OnValidSubmit="addItem" FormName="EditTaskItems">
                 <DataAnnotationsValidator/>
 
                 <div class="d-flex flex-row gap-2">
@@ -57,10 +60,17 @@
 
     private async Task addItem()
     {
-        list.Add(ti);
-        ti = new TaskItem();
-        await saveListAsync();
-        await title!.Element!.Value.FocusAsync();
+        try
+        {
+            HttpResponseMessage response = await http.PostAsJsonAsync("api/TaskerItem", ti);
+            ti = new();
+
+            //await loadListAsync();
+        }
+        catch (Exception)
+        {
+            
+        }
     }
 
     private async Task deleteItem(TaskItem item)
