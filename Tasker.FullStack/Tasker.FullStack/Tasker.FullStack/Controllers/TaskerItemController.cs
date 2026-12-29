@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Tasker.FullStack.Client.Models;
 using Tasker.FullStack.Data;
 using Tasker.FullStack.Models;
@@ -39,11 +40,15 @@ namespace Tasker.FullStack.Controllers
             return Ok();
         }
 
-        //[HttpGet]
-        //public async Task<IActionResult> GetTasks(CancellationToken cancellationToken)
-        //{
-
-        //}
+        [HttpGet]
+        [ProducesResponseType<IEnumerable<TaskItem>>(StatusCodes.Status200OK, Description = "Returns a list of saved TaskItems for the given user.")]
+        public async Task<ActionResult<IEnumerable<TaskItem>>> GetTasks(CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.TaskerItems
+                .Where(d => d.UserId == _userManager.GetUserId(User))
+                .Select(d => new TaskItem { Id = d.Id, IsCompleted = d.IsCompleted, Title = d.Title })
+                .ToListAsync(cancellationToken);
+        }
 
         //[HttpPut]
         //public async Task<IActionResult> UpdateTask(TaskItem ti, CancellationToken cancellationToken)

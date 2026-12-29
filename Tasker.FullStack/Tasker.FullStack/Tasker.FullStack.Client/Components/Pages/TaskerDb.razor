@@ -65,11 +65,11 @@
             HttpResponseMessage response = await http.PostAsJsonAsync("api/TaskerItem", ti);
             ti = new();
 
-            //await loadListAsync();
+            await loadListAsync();
         }
         catch (Exception)
         {
-            
+
         }
     }
 
@@ -90,12 +90,16 @@
     {
         try
         {
-            string? storageJson = await JS.InvokeAsync<string>("localStorage.getItem", $"taskList") ?? "[]";
-            list = JsonSerializer.Deserialize<List<TaskItem>>(storageJson)!;
-        }catch(Exception ex)
+            HttpResponseMessage response = await http.GetAsync("api/TaskerItem");
+            response.EnsureSuccessStatusCode();
+
+            // Convert json to IEnumerale<TaskItem>
+            list = await response.Content.ReadFromJsonAsync<List<TaskItem>>() ?? [];
+            StateHasChanged();
+
+        }catch(Exception)
         {
-            list = new List<TaskItem>();
-            await saveListAsync();
+            list = new();
         }
     }
 
