@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using Tasker.FullStack.Components;
 using Tasker.FullStack.Components.Account;
 using Tasker.FullStack.Data;
@@ -51,6 +52,8 @@ namespace Tasker.FullStack
             builder.Services.AddHttpClient();
             builder.Services.AddOutputCache();
 
+            builder.Services.AddOpenApi();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -58,6 +61,8 @@ namespace Tasker.FullStack
             {
                 app.UseWebAssemblyDebugging();
                 app.UseMigrationsEndPoint();
+                app.MapOpenApi();
+                app.MapScalarApiReference();
             }
             else
             {
